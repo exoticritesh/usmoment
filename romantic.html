@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For You ❤️</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Raleway:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+  /* ── Reset & Base ── */
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --rose:    #f4a0b0;
+    --blush:   #fce4ec;
+    --mauve:   #c2669c;
+    --plum:    #7b2d6e;
+    --gold:    #f7d794;
+    --cream:   #fff8f0;
+    --deep:    #1a0a2e;
+    --mid:     #2d1252;
+    --glow:    rgba(244,160,176,0.55);
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    font-family: 'Raleway', sans-serif;
+    background: var(--deep);
+    color: var(--cream);
+    cursor: default;
+  }
+
+  /* ── LOADER ── */
+  #loader {
+    position: fixed; inset: 0; z-index: 999;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: var(--deep);
+    transition: opacity 0.8s ease, visibility 0.8s ease;
+  }
+  #loader.hidden { opacity: 0; visibility: hidden; }
+
+  .loader-heart {
+    font-size: 3rem;
+    animation: loaderPulse 1s ease-in-out infinite;
+  }
+  .loader-text {
+    margin-top: 1.2rem;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1.1rem;
+    color: var(--rose);
+    letter-spacing: 3px;
+    opacity: 0;
+    animation: fadeIn 0.8s 0.4s forwards;
+  }
+  @keyframes loaderPulse {
+    0%,100% { transform: scale(1);   filter: drop-shadow(0 0 6px var(--rose)); }
+    50%      { transform: scale(1.3); filter: drop-shadow(0 0 20px var(--mauve)); }
+  }
+
+  /* ── LANDING ── */
+  #landing {
+    position: fixed; inset: 0; z-index: 10;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 2rem;
+    background: radial-gradient(ellipse at 60% 40%, #3a1264 0%, #1a0a2e 60%);
+    transition: opacity 1s ease, transform 1s ease;
+    /* FIX: ensure landing is visible and interactive by default */
+    opacity: 1;
+    pointer-events: all;
+  }
+  #landing.exit {
+    opacity: 0;
+    transform: scale(1.06);
+    pointer-events: none;
+  }
+  /* FIX: hide after transition completes via JS, not inline style during transition */
+  #landing.gone { display: none; }
+
+  .landing-title {
+    font-family: 'Great Vibes', cursive;
+    font-size: clamp(3rem, 10vw, 7rem);
+    background: linear-gradient(135deg, var(--gold) 0%, var(--rose) 50%, var(--mauve) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-align: center;
+    line-height: 1.1;
+    opacity: 0;
+    animation: fadeSlideUp 1s 0.3s forwards;
+    filter: drop-shadow(0 0 30px rgba(244,160,176,0.3));
+  }
+  .landing-sub {
+    margin-top: 0.8rem;
+    font-size: clamp(0.8rem, 2vw, 1rem);
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--rose);
+    opacity: 0;
+    animation: fadeSlideUp 1s 0.6s forwards;
+  }
+
+  .name-form {
+    margin-top: 3.5rem;
+    display: flex; flex-direction: column;
+    align-items: center; gap: 1.2rem;
+    opacity: 0;
+    animation: fadeSlideUp 1s 0.9s forwards;
+    width: min(380px, 90vw);
+  }
+  .name-label {
+    font-size: 0.85rem;
+    letter-spacing: 3px;
+    color: var(--rose);
+    text-transform: uppercase;
+  }
+  .name-input {
+    width: 100%;
+    padding: 1rem 1.5rem;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(244,160,176,0.35);
+    border-radius: 50px;
+    color: var(--cream);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem;
+    text-align: center;
+    outline: none;
+    backdrop-filter: blur(10px);
+    transition: border-color 0.3s, box-shadow 0.3s;
+    /* FIX: ensure readable text on mobile */
+    -webkit-appearance: none;
+  }
+  .name-input::placeholder { color: rgba(252,228,236,0.35); }
+  .name-input:focus {
+    border-color: var(--rose);
+    box-shadow: 0 0 25px rgba(244,160,176,0.25), inset 0 0 15px rgba(244,160,176,0.05);
+  }
+
+  .glow-btn {
+    padding: 0.85rem 2.8rem;
+    background: linear-gradient(135deg, var(--mauve), var(--plum));
+    border: none; border-radius: 50px;
+    color: var(--cream);
+    font-family: 'Raleway', sans-serif;
+    font-size: 0.9rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.3s;
+    box-shadow: 0 0 25px rgba(194,102,156,0.45);
+  }
+  .glow-btn::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .glow-btn:hover { transform: translateY(-2px); box-shadow: 0 0 45px rgba(194,102,156,0.65); }
+  .glow-btn:hover::before { opacity: 1; }
+  .glow-btn:active { transform: scale(0.97); }
+
+  /* ── MAIN SCENE ── */
+  #scene {
+    position: fixed; inset: 0; z-index: 5;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+    /* FIX: prevent interaction while invisible */
+    pointer-events: none;
+  }
+  #scene.visible {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  /* Sky gradient */
+  .sky {
+    position: absolute; inset: 0;
+    background: linear-gradient(
+      to bottom,
+      #0d0523 0%,
+      #2a0a4a 30%,
+      #5c1a5c 60%,
+      #c24678 85%,
+      #f07070 100%
+    );
+    animation: skyShift 12s ease-in-out infinite alternate;
+  }
+  @keyframes skyShift {
+    0%   { filter: hue-rotate(0deg); }
+    100% { filter: hue-rotate(25deg); }
+  }
+
+  /* Stars */
+  .stars-layer {
+    position: absolute; inset: 0;
+    pointer-events: none;
+    will-change: transform;
+  }
+  .star {
+    position: absolute;
+    width: 2px; height: 2px;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle var(--d) ease-in-out infinite;
+  }
+  @keyframes twinkle {
+    0%,100% { opacity: var(--o1); transform: scale(1); }
+    50%      { opacity: var(--o2); transform: scale(1.8); }
+  }
+
+  /* Ground / hills */
+  .ground {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 38%;
+    background: radial-gradient(ellipse at bottom, #1a0832 0%, #0d0523 100%);
+    clip-path: ellipse(60% 55% at 50% 100%);
+  }
+
+  /* Blooming flowers */
+  .flowers-row {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-end;
+    padding: 0 2%;
+    pointer-events: none;
+  }
+  .flower-wrap {
+    display: flex; flex-direction: column;
+    align-items: center;
+    opacity: 0;
+    transform: translateY(30px) scale(0.5);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .flower-wrap.bloom { opacity: 1; transform: translateY(0) scale(1); }
+
+  .flower-head {
+    font-size: clamp(1.4rem, 4vw, 2.5rem);
+    animation: flowerSway var(--sw) ease-in-out infinite alternate;
+    filter: drop-shadow(0 0 8px rgba(244,160,176,0.6));
+  }
+  .flower-stem {
+    width: 2px;
+    background: linear-gradient(to bottom, #4caf50, #2e7d32);
+    border-radius: 2px;
+  }
+  @keyframes flowerSway {
+    0%   { transform: rotate(-6deg); }
+    100% { transform: rotate(6deg); }
+  }
+
+  /* Canvas (particles, petals, fireworks) */
+  #fx-canvas {
+    position: absolute; inset: 0;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* Name reveal */
+  .name-display {
+    position: relative; z-index: 10;
+    text-align: center;
+    padding: 0 1rem;
+    margin-bottom: 6vh;
+  }
+  .for-you-line {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(1rem, 3vw, 1.4rem);
+    letter-spacing: 5px;
+    color: var(--gold);
+    opacity: 0;
+    animation: fadeIn 1.5s 0.3s forwards;
+  }
+  .big-name {
+    font-family: 'Great Vibes', cursive;
+    font-size: clamp(3.5rem, 12vw, 9rem);
+    background: linear-gradient(135deg, var(--cream) 0%, var(--gold) 40%, var(--rose) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+    opacity: 0;
+    filter: drop-shadow(0 0 40px rgba(247,215,148,0.4));
+    animation: nameReveal 1.5s 0.8s forwards;
+  }
+  .heart-line {
+    margin-top: 0.6rem;
+    font-size: clamp(1rem, 2.5vw, 1.3rem);
+    color: var(--rose);
+    letter-spacing: 2px;
+    opacity: 0;
+    animation: fadeIn 1.5s 1.8s forwards;
+  }
+
+  @keyframes nameReveal {
+    0%   { opacity: 0; transform: scale(0.7) translateY(20px); filter: blur(10px) drop-shadow(0 0 60px rgba(247,215,148,0.6)); }
+    60%  { filter: blur(2px) drop-shadow(0 0 60px rgba(247,215,148,0.5)); }
+    100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0) drop-shadow(0 0 30px rgba(247,215,148,0.35)); }
+  }
+
+  /* Surprise button */
+  .surprise-btn {
+    position: relative; z-index: 10;
+    margin-top: 2rem;
+    padding: 0.9rem 2.5rem;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(247,215,148,0.4);
+    border-radius: 50px;
+    color: var(--gold);
+    font-family: 'Raleway', sans-serif;
+    font-size: 0.85rem;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    transition: all 0.3s;
+    opacity: 0;
+    animation: fadeIn 1s 3s forwards;
+  }
+  .surprise-btn:hover {
+    background: rgba(247,215,148,0.15);
+    box-shadow: 0 0 30px rgba(247,215,148,0.35);
+    transform: translateY(-2px);
+  }
+
+  /* FIX: Mute button — single display declaration, toggled via .show */
+  #mute-btn {
+    position: fixed;
+    bottom: 1.5rem; right: 1.5rem;
+    z-index: 999;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(244,160,176,0.35);
+    border-radius: 50%;
+    width: 44px; height: 44px;
+    font-size: 1.2rem;
+    cursor: pointer;
+    color: var(--rose);
+    display: none; /* hidden by default */
+    align-items: center; justify-content: center;
+    backdrop-filter: blur(10px);
+    transition: background 0.3s, box-shadow 0.3s;
+  }
+  #mute-btn.show { display: flex; }
+  #mute-btn:hover { background: rgba(244,160,176,0.2); box-shadow: 0 0 20px rgba(244,160,176,0.3); }
+
+  /* Message reveal overlay */
+  #msg-overlay {
+    position: fixed; inset: 0; z-index: 50;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(26,10,46,0.88);
+    backdrop-filter: blur(6px);
+    opacity: 0; visibility: hidden;
+    transition: opacity 0.5s, visibility 0.5s;
+    padding: 2rem;
+  }
+  #msg-overlay.show { opacity: 1; visibility: visible; }
+  .msg-card {
+    background: linear-gradient(135deg, rgba(44,18,82,0.95), rgba(122,45,110,0.8));
+    border: 1px solid rgba(244,160,176,0.35);
+    border-radius: 24px;
+    padding: clamp(2rem,6vw,4rem);
+    max-width: 520px;
+    text-align: center;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 0 80px rgba(194,102,156,0.3), 0 40px 80px rgba(0,0,0,0.4);
+    transform: scale(0.85);
+    transition: transform 0.5s cubic-bezier(.34,1.56,.64,1);
+  }
+  #msg-overlay.show .msg-card { transform: scale(1); }
+  .msg-card h2 {
+    font-family: 'Great Vibes', cursive;
+    font-size: clamp(2rem,7vw,3.5rem);
+    background: linear-gradient(135deg, var(--gold), var(--rose));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .msg-card p {
+    margin-top: 1.2rem;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(1rem,2.5vw,1.25rem);
+    line-height: 1.8;
+    color: rgba(252,228,236,0.9);
+  }
+  .msg-card .close-btn {
+    margin-top: 2rem;
+    display: inline-block;
+    padding: 0.7rem 2rem;
+    border: 1px solid rgba(247,215,148,0.4);
+    border-radius: 50px;
+    color: var(--gold);
+    font-size: 0.8rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+  .msg-card .close-btn:hover { background: rgba(247,215,148,0.12); }
+
+  /* Utilities */
+  @keyframes fadeIn      { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Butterfly */
+  .butterfly {
+    position: absolute;
+    font-size: 1.5rem;
+    pointer-events: none;
+    animation: butterflyFly linear infinite;
+    z-index: 3;
+    filter: drop-shadow(0 0 6px rgba(244,160,176,0.5));
+  }
+  @keyframes butterflyFly {
+    0%   { transform: translate(0,0) rotate(-10deg) scaleX(1); }
+    25%  { transform: translate(40px,-60px) rotate(10deg) scaleX(-1); }
+    50%  { transform: translate(80px,0) rotate(-10deg) scaleX(1); }
+    75%  { transform: translate(40px,60px) rotate(10deg) scaleX(-1); }
+    100% { transform: translate(0,0) rotate(-10deg) scaleX(1); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── LOADER ── -->
+<div id="loader">
+  <div class="loader-heart">💖</div>
+  <div class="loader-text">preparing something magical…</div>
+</div>
+
+<!-- ── LANDING ── -->
+<div id="landing">
+  <h1 class="landing-title">A Moment For You</h1>
+  <p class="landing-sub">a personal love letter</p>
+  <div class="name-form">
+    <label class="name-label" for="nameInput">Your name, please</label>
+    <input
+      id="nameInput"
+      class="name-input"
+      type="text"
+      placeholder="e.g. Sofia…"
+      maxlength="22"
+      autocomplete="off"
+      autocorrect="off"
+      spellcheck="false"
+    >
+    <button class="glow-btn" id="submitBtn">Enter ❤</button>
+  </div>
+</div>
+
+<!-- ── MAIN SCENE ── -->
+<div id="scene">
+  <div class="sky"></div>
+  <canvas id="fx-canvas"></canvas>
+  <div class="stars-layer" id="stars"></div>
+  <div class="ground"></div>
+  <div class="flowers-row" id="flowers"></div>
+
+  <!-- Name display -->
+  <div class="name-display">
+    <p class="for-you-line">For you,</p>
+    <div class="big-name" id="bigName"></div>
+    <p class="heart-line">❤️ &nbsp; always and forever &nbsp; ❤️</p>
+  </div>
+
+  <button class="surprise-btn" id="surpriseBtn">✨ Surprise Me ✨</button>
+</div>
+
+<!-- FIX: Mute button — properly wired icon that reflects audio state -->
+<button id="mute-btn" title="Toggle music" aria-label="Toggle music">🔊</button>
+
+<!-- Message overlay -->
+<div id="msg-overlay">
+  <div class="msg-card">
+    <h2>A Secret for You</h2>
+    <p id="msg-text">…</p>
+    <div class="close-btn" id="closeMsg">Close ❤</div>
+  </div>
+</div>
+
+<!-- Hidden audio -->
+<audio id="bgMusic" loop>
+  <source src="song.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+/* ═══════════════════════════════════════════════════
+   UTILS
+═══════════════════════════════════════════════════ */
+const $ = id => document.getElementById(id);
+const rand = (a, b) => Math.random() * (b - a) + a;
+const randInt = (a, b) => Math.floor(rand(a, b));
+
+/* ═══════════════════════════════════════════════════
+   LOADER
+═══════════════════════════════════════════════════ */
+setTimeout(() => $('loader').classList.add('hidden'), 1800);
+
+/* ═══════════════════════════════════════════════════
+   STARS
+═══════════════════════════════════════════════════ */
+function buildStars() {
+  const layer = $('stars');
+  for (let i = 0; i < 160; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const o1 = rand(0.15, 0.8), o2 = rand(0.05, 0.25);
+    s.style.cssText = `
+      left:${rand(0,100)}%;
+      top:${rand(0,75)}%;
+      --d:${rand(2,6)}s;
+      --o1:${o1};
+      --o2:${o2};
+      animation-delay:${rand(0,5)}s;
+      width:${rand(1,3)}px;
+      height:${rand(1,3)}px;
+    `;
+    layer.appendChild(s);
+  }
+}
+buildStars();
+
+/* ═══════════════════════════════════════════════════
+   FLOWERS
+═══════════════════════════════════════════════════ */
+const FLOWER_EMOJIS = ['🌸','🌺','🌹','🌷','💐','🌼','🌻'];
+function buildFlowers() {
+  const row = $('flowers');
+  const count = window.innerWidth < 500 ? 6 : 10;
+  for (let i = 0; i < count; i++) {
+    const wrap = document.createElement('div');
+    wrap.className = 'flower-wrap';
+    const stemH = randInt(40, 90);
+    const sway = rand(2, 4).toFixed(1);
+    wrap.style.cssText = `--sw:${sway}s; transition-delay:${(i * 0.12).toFixed(2)}s`;
+    wrap.innerHTML = `
+      <div class="flower-head">${FLOWER_EMOJIS[i % FLOWER_EMOJIS.length]}</div>
+      <div class="flower-stem" style="height:${stemH}px"></div>
+    `;
+    row.appendChild(wrap);
+  }
+}
+buildFlowers();
+
+/* ═══════════════════════════════════════════════════
+   AUDIO — FIX: full mute/unmute wiring
+═══════════════════════════════════════════════════ */
+let isMuted = false;
+let audioStarted = false;
+const audio = $('bgMusic');
+const muteBtn = $('mute-btn');
+
+function startAudio() {
+  if (audioStarted) return;
+  audioStarted = true;
+  audio.volume = 0.45;
+  audio.play().catch(() => {
+    // Autoplay blocked — user can click mute btn to toggle
+    // Mark as not started so next interaction retries
+    audioStarted = false;
+  });
+  muteBtn.classList.add('show');
+}
+
+// FIX: mute button actually toggles audio
+muteBtn.addEventListener('click', () => {
+  if (!audioStarted) {
+    // If audio never started (blocked), try again on click
+    startAudio();
+    return;
+  }
+  isMuted = !isMuted;
+  audio.muted = isMuted;
+  muteBtn.textContent = isMuted ? '🔇' : '🔊';
+  muteBtn.title = isMuted ? 'Unmute music' : 'Mute music';
+});
+
+/* ═══════════════════════════════════════════════════
+   CANVAS — particles, petals, fireworks
+═══════════════════════════════════════════════════ */
+const canvas = $('fx-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [], petals = [], fireworks = [];
+
+function resize() {
+  W = canvas.width  = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+/* Floating heart particles */
+function spawnHeart() {
+  particles.push({
+    x: rand(0, W),
+    y: H + 20,
+    vy: -rand(0.5, 1.8),
+    vx: rand(-0.4, 0.4),
+    alpha: rand(0.4, 0.9),
+    size: rand(10, 22),
+    wave: rand(0, Math.PI * 2),
+    waveSpeed: rand(0.01, 0.03),
+    life: 1
+  });
+}
+
+/* Falling petals */
+function spawnPetal() {
+  petals.push({
+    x: rand(0, W),
+    y: -20,
+    vy: rand(1.2, 2.8),
+    vx: rand(-0.8, 0.8),
+    rot: rand(0, Math.PI * 2),
+    rotV: rand(-0.04, 0.04),
+    alpha: rand(0.5, 0.95),
+    size: rand(8, 18),
+    hue: rand(320, 360)
+  });
+}
+
+/* Firework burst */
+function launchFireworks() {
+  for (let i = 0; i < 6; i++) {
+    setTimeout(() => {
+      const cx = rand(W * 0.2, W * 0.8);
+      const cy = rand(H * 0.1, H * 0.5);
+      for (let j = 0; j < 60; j++) {
+        const angle = (j / 60) * Math.PI * 2;
+        const speed = rand(2, 7);
+        fireworks.push({
+          x: cx, y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          size: rand(2, 5),
+          hue: rand(0, 360),
+          decay: rand(0.012, 0.025)
+        });
+      }
+    }, i * 300);
+  }
+}
+
+let sceneActive = false;
+let heartTimer = 0, petalTimer = 0;
+
+function loop() {
+  requestAnimationFrame(loop);
+  ctx.clearRect(0, 0, W, H);
+  if (!sceneActive) return;
+
+  heartTimer++;
+  petalTimer++;
+  if (heartTimer % 30 === 0) spawnHeart();
+  if (petalTimer % 18 === 0) spawnPetal();
+
+  // Draw hearts
+  ctx.save();
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.wave += p.waveSpeed;
+    p.x += p.vx + Math.sin(p.wave) * 0.5;
+    p.y += p.vy;
+    p.alpha -= 0.003;
+    if (p.y < -30 || p.alpha <= 0) { particles.splice(i, 1); continue; }
+    ctx.globalAlpha = p.alpha;
+    ctx.font = `${p.size}px serif`;
+    ctx.fillText('❤', p.x, p.y);
+  }
+  ctx.restore();
+
+  // Draw petals
+  for (let i = petals.length - 1; i >= 0; i--) {
+    const p = petals[i];
+    p.x += p.vx + Math.sin(p.rot) * 0.6;
+    p.y += p.vy;
+    p.rot += p.rotV;
+    if (p.y > H + 30) { petals.splice(i, 1); continue; }
+    ctx.save();
+    ctx.globalAlpha = p.alpha;
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rot);
+    ctx.fillStyle = `hsl(${p.hue},80%,75%)`;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Draw fireworks
+  for (let i = fireworks.length - 1; i >= 0; i--) {
+    const f = fireworks[i];
+    f.x += f.vx;
+    f.y += f.vy;
+    f.vy += 0.06; // gravity
+    f.alpha -= f.decay;
+    if (f.alpha <= 0) { fireworks.splice(i, 1); continue; }
+    ctx.globalAlpha = f.alpha;
+    ctx.fillStyle = `hsl(${f.hue},90%,70%)`;
+    ctx.beginPath();
+    ctx.arc(f.x, f.y, f.size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+requestAnimationFrame(loop);
+
+/* ═══════════════════════════════════════════════════
+   PARALLAX — FIX: added touch/pointer support for mobile
+═══════════════════════════════════════════════════ */
+function applyParallax(clientX, clientY) {
+  if (!sceneActive) return;
+  const dx = (clientX / W - 0.5) * 12;
+  const dy = (clientY / H - 0.5) * 6;
+  $('stars').style.transform = `translate(${dx}px,${dy}px)`;
+  document.querySelector('.sky').style.transform = `translate(${dx * 0.3}px,${dy * 0.3}px)`;
+}
+
+window.addEventListener('mousemove', e => applyParallax(e.clientX, e.clientY));
+
+// FIX: touch parallax for mobile devices
+window.addEventListener('touchmove', e => {
+  const t = e.touches[0];
+  applyParallax(t.clientX, t.clientY);
+}, { passive: true });
+
+/* ═══════════════════════════════════════════════════
+   BUTTERFLIES
+═══════════════════════════════════════════════════ */
+function addButterflies() {
+  const scene = $('scene');
+  ['🦋','🦋','🦋'].forEach((emoji, i) => {
+    const b = document.createElement('div');
+    b.className = 'butterfly';
+    b.textContent = emoji;
+    b.style.cssText = `
+      left:${rand(10,80)}%;
+      top:${rand(10,60)}%;
+      animation-duration:${rand(8,16)}s;
+      animation-delay:${i * 2}s;
+      font-size:${rand(1.2,2)}rem;
+    `;
+    scene.appendChild(b);
+  });
+}
+
+/* ═══════════════════════════════════════════════════
+   ROMANTIC MESSAGES
+═══════════════════════════════════════════════════ */
+const MESSAGES = [
+  "In every heartbeat, your name echoes. In every dream, your face shines. You are not just someone I love — you are the reason I believe in love at all.",
+  "Stars fade when you smile. The moon borrows its light from your eyes. You are the poetry the universe whispers when it thinks no one is listening.",
+  "Distance means nothing when someone means everything. You are my home — wherever you are, I am already there.",
+  "Time moves differently when I'm with you — every second expands into infinity, and still it's never enough. That's what forever feels like.",
+  "You are the first thought that greets my mornings, and the last warmth that holds my nights. In between — you are everywhere."
+];
+let msgIndex = 0;
+
+/* ═══════════════════════════════════════════════════
+   SUBMIT NAME → LAUNCH SCENE
+   FIX: use .gone class (added after transition) instead of
+        inline display:none (which cut off the CSS transition)
+═══════════════════════════════════════════════════ */
+function launchScene(name) {
+  startAudio();
+
+  $('bigName').textContent = name;
+
+  $('landing').classList.add('exit');
+
+  // Wait for CSS transition (1s) to fully finish before hiding
+  setTimeout(() => {
+    $('landing').classList.add('gone');
+    $('scene').classList.add('visible');
+    sceneActive = true;
+
+    document.querySelectorAll('.flower-wrap').forEach(f => f.classList.add('bloom'));
+    addButterflies();
+  }, 1000);
+}
+
+$('submitBtn').addEventListener('click', () => {
+  const name = $('nameInput').value.trim();
+  if (!name) {
+    $('nameInput').style.borderColor = '#f44';
+    $('nameInput').style.boxShadow = '0 0 20px rgba(255,60,60,0.3)';
+    setTimeout(() => {
+      $('nameInput').style.borderColor = '';
+      $('nameInput').style.boxShadow = '';
+    }, 800);
+    return;
+  }
+  launchScene(name);
+});
+
+$('nameInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') $('submitBtn').click();
+});
+
+/* ═══════════════════════════════════════════════════
+   SURPRISE BUTTON
+═══════════════════════════════════════════════════ */
+$('surpriseBtn').addEventListener('click', () => {
+  launchFireworks();
+
+  $('msg-text').textContent = MESSAGES[msgIndex % MESSAGES.length];
+  msgIndex++;
+  $('msg-overlay').classList.add('show');
+});
+
+$('closeMsg').addEventListener('click', () => {
+  $('msg-overlay').classList.remove('show');
+});
+
+$('msg-overlay').addEventListener('click', e => {
+  if (e.target === $('msg-overlay')) $('msg-overlay').classList.remove('show');
+});
+</script>
+</body>
+</html>
